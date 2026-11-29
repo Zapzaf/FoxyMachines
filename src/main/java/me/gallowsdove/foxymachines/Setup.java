@@ -1,5 +1,6 @@
 package me.gallowsdove.foxymachines;
 
+import io.github.thebusybiscuit.slimefun4.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType;
@@ -338,6 +339,9 @@ final class ItemSetup {
         new ImprovementForge().register(FoxyMachines.getInstance());
         new PotionMixer().register(FoxyMachines.getInstance());
         new ElectricGoldRefinery().register(FoxyMachines.getInstance());
+        // Chunk Loaders are off by default (server performance); set CHUNK_LOADER.enabled to true in Slimefun's Items.yml
+        // to allow them. This only sets the default: register() keeps a value that is already in Items.yml.
+        Slimefun.getItemCfg().setDefaultValue(Items.CHUNK_LOADER.getItemId() + ".enabled", false);
         new ChunkLoader().register(FoxyMachines.getInstance());
         new BoostedRail(Items.BOOSTED_RAIL, new ItemStack[] {
                 SlimefunItems.LEAD_INGOT.item(), SlimefunItems.COPPER_WIRE.item(), SlimefunItems.LEAD_INGOT.item(),

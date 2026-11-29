@@ -10,7 +10,7 @@
 # custom-mobs:
 # Setting this to false will disable all custom mobs and bosses. Some recipes will be altered and some items will be removed.
 #
-# max-fill-wand-blocks: default: 4096
+# max-fill-wand-blocks: default: 1024
 # The max volume that can be filled at once
 #
 # fill-wand-white-list
@@ -27,7 +27,7 @@
 #   - https://slimefun.github.io/javadocs/Slimefun4/docs/io/github/thebusybiscuit/slimefun4/utils/tags/SlimefunTag.html
 # If a material and tag share the same name only the material will be added.
 #
-# max-sponge-wand-blocks: default: 16384
+# max-sponge-wand-blocks: default: 4096
 # The max volume that can be cleared at once
 #
 # quest-mobs
@@ -42,7 +42,7 @@ max-chunk-loaders: 8
 gps-complexity-per-loader: 7500
 ghost-blocks: true
 custom-mobs: true
-max-fill-wand-blocks: 4096
+max-fill-wand-blocks: 1024
 fill-wand-white-list:
   - LEAVES
   - GLASS_BLOCKS
@@ -52,7 +52,7 @@ fill-wand-black-list:
   - COMMAND_BLOCKS
   - STRUCTURE_BLOCK
   - JIGSAW
-max-sponge-wand-blocks: 16384
+max-sponge-wand-blocks: 4096
 quest-mobs:
   - BAT
   - BEE
