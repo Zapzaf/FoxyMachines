@@ -31,7 +31,6 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
-import org.bukkit.potion.PotionData;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
@@ -53,9 +52,9 @@ public class PotionMixer extends SlimefunItem implements EnergyNetComponent {
 
     public PotionMixer() {
         super(Items.MACHINES_ITEM_GROUP, Items.POTION_MIXER, RecipeType.ENHANCED_CRAFTING_TABLE, new ItemStack[] {
-                SlimefunItems.CARBONADO, SlimefunItems.GOLD_24K, SlimefunItems.CARBONADO,
-                SlimefunItems.ELECTRIC_MOTOR, new ItemStack(Material.BREWING_STAND), SlimefunItems.ELECTRIC_MOTOR,
-                SlimefunItems.GOLD_24K, SlimefunItems.MEDIUM_CAPACITOR, SlimefunItems.GOLD_24K
+                SlimefunItems.CARBONADO.item(), SlimefunItems.GOLD_24K.item(), SlimefunItems.CARBONADO.item(),
+                SlimefunItems.ELECTRIC_MOTOR.item(), new ItemStack(Material.BREWING_STAND), SlimefunItems.ELECTRIC_MOTOR.item(),
+                SlimefunItems.GOLD_24K.item(), SlimefunItems.MEDIUM_CAPACITOR.item(), SlimefunItems.GOLD_24K.item()
         });
 
 
@@ -196,7 +195,7 @@ public class PotionMixer extends SlimefunItem implements EnergyNetComponent {
                 progress.put(b, timeleft - 1);
             }
             else {
-                inv.replaceExistingItem(13, new CustomItemStack(Material.BLACK_STAINED_GLASS_PANE, " "));
+                inv.replaceExistingItem(13, CustomItemStack.create(Material.BLACK_STAINED_GLASS_PANE, " "));
 
                 for (ItemStack output : processing.get(b).getOutput()) {
                     inv.pushItem(output.clone(), getOutputSlots());
@@ -216,124 +215,20 @@ public class PotionMixer extends SlimefunItem implements EnergyNetComponent {
         }
     }
 
+    /**
+     * The effects of a potion's base type, e.g. Strength II for STRONG_STRENGTH. Since 1.20.5 every
+     * {@link PotionType} (including the long and strong variants) knows its own effects. Lingering potions
+     * last a quarter as long, like in vanilla.
+     */
     @Nonnull
-    protected PotionEffect[] getCustomEffectsFromBaseData(PotionData potionData, boolean lingering) {
-        PotionType type = potionData.getType();
-        boolean extended = potionData.isExtended();
-        boolean upgraded = potionData.isUpgraded();
-        int d = 1;
-        if (lingering){
-            d = 4;
+    protected PotionEffect[] getCustomEffectsFromBaseType(@Nullable PotionType type, boolean lingering) {
+        if (type == null) {
+            return new PotionEffect[0];
         }
-        switch (type) {
-            case FIRE_RESISTANCE:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 8*60*20/d, 0)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 3*60*20/d, 0)};
-                }
-            case INSTANT_DAMAGE:
-                if (upgraded) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.HARM, 0, 1)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.HARM, 0, 0)};
-                }
-            case INSTANT_HEAL:
-                if (upgraded) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.HEAL, 0, 1)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.HEAL, 0, 0)};
-                }
-            case INVISIBILITY:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.INVISIBILITY, 8*60*20/d, 0)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.INVISIBILITY, 3*60*20/d, 0)};
-                }
-            case JUMP:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.JUMP, 8*60*20/d, 0)};
-                } else if (upgraded) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.JUMP, 90*20/d, 1)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.JUMP, 3*60*20/d, 0)};
-                }
-            case LUCK:
-                return new PotionEffect[] {new PotionEffect(PotionEffectType.LUCK, 5*60*20/d, 0)};
-            case NIGHT_VISION:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.NIGHT_VISION, 8*60*20/d, 0)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.NIGHT_VISION, 3*60*20/d, 0)};
-                }
-            case POISON:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.POISON, 45*20/d, 0)};
-                } else if (upgraded) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.POISON, 21*20/d, 1)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.POISON, 90*20/d, 0)};
-                }
-            case REGEN:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.REGENERATION, 45*20/d, 0)};
-                } else if (upgraded) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.REGENERATION, 22*20/d, 1)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.REGENERATION, 90*20/d, 0)};
-                }
-            case SLOW_FALLING:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SLOW_FALLING, 4*60*20/d, 0)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SLOW_FALLING, 90*20/d, 0)};
-                }
-            case SLOWNESS:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SLOW, 4*60*20/d, 0)};
-                } else if (upgraded) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SLOW, 20*20/d, 3)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SLOW, 90*20/d, 0)};
-                }
-            case SPEED:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SPEED, 8*60*20/d, 0)};
-                } else if (upgraded) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SPEED, 90*20/d, 1)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SPEED, 3*60*20/d, 0)};
-                }
-            case STRENGTH:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.INCREASE_DAMAGE, 8*60*20/d, 0)};
-                } else if (upgraded) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.INCREASE_DAMAGE, 90*20/d, 1)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.INCREASE_DAMAGE, 3*60*20/d, 0)};
-                }
-            case TURTLE_MASTER:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SLOW, 40*20/d, 3), new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, 40*20/d, 2)};
-                } else if (upgraded) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SLOW, 20*20/d, 5), new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, 20*20/d, 3)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.SLOW, 20*20/d, 3), new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, 20*20/d, 2)};
-                }
-            case WATER_BREATHING:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.WATER_BREATHING, 8*60*20/d, 0)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.WATER_BREATHING, 3*60*20/d, 0)};
-                }
-            case WEAKNESS:
-                if (extended) {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.WEAKNESS, 4*60*20/d, 0)};
-                } else {
-                    return new PotionEffect[] {new PotionEffect(PotionEffectType.WEAKNESS, 90*20/d, 0)};
-                }
-        }
-        return new PotionEffect[] {};
+        int d = lingering ? 4 : 1;
+        return type.getPotionEffects().stream()
+                .map(effect -> new PotionEffect(effect.getType(), effect.getDuration() / d, effect.getAmplifier()))
+                .toArray(PotionEffect[]::new);
     }
 
     @Nullable
@@ -375,11 +270,11 @@ public class PotionMixer extends SlimefunItem implements EnergyNetComponent {
                     potionMeta.addCustomEffect(potion2Effects.get(i), true);
                 }
 
-                for (PotionEffect effect : getCustomEffectsFromBaseData(potionMeta.getBasePotionData(), lingering)) {
+                for (PotionEffect effect : getCustomEffectsFromBaseType(potionMeta.getBasePotionType(), lingering)) {
                     potionMeta.addCustomEffect(effect, false);
                 }
 
-                for (PotionEffect effect : getCustomEffectsFromBaseData(potion2Meta.getBasePotionData(), lingering)) {
+                for (PotionEffect effect : getCustomEffectsFromBaseType(potion2Meta.getBasePotionType(), lingering)) {
                     for (PotionEffect effect2 : potionMeta.getCustomEffects()) {
                         if (effect.getType() == effect2.getType()) {
                             if (effect.getAmplifier() > effect2.getAmplifier()) {
@@ -394,7 +289,7 @@ public class PotionMixer extends SlimefunItem implements EnergyNetComponent {
                 List<String> lore = new ArrayList<>() {{
                     add("Not usable in Brewing Stand");
                 }};
-                potionMeta.setBasePotionData(new PotionData(PotionType.UNCRAFTABLE, false, false));
+                potionMeta.setBasePotionType(null);
                 switch (potion1.getType()) {
                     case POTION -> potionMeta.setDisplayName(ChatColor.AQUA + "Combined Potion");
                     case LINGERING_POTION -> {
@@ -431,14 +326,14 @@ public class PotionMixer extends SlimefunItem implements EnergyNetComponent {
         }
 
         for (int i : BORDER_IN) {
-            preset.addItem(i, new SlimefunItemStack("_UI_INPUT_SLOT", Material.CYAN_STAINED_GLASS_PANE, " "), ChestMenuUtils.getEmptyClickHandler());
+            preset.addItem(i, new SlimefunItemStack("_UI_INPUT_SLOT", Material.CYAN_STAINED_GLASS_PANE, " ").item(), ChestMenuUtils.getEmptyClickHandler());
         }
 
         for (int i : BORDER_OUT) {
-            preset.addItem(i, new SlimefunItemStack("_UI_OUTPUT_SLOT", Material.ORANGE_STAINED_GLASS_PANE, " "), ChestMenuUtils.getEmptyClickHandler());
+            preset.addItem(i, new SlimefunItemStack("_UI_OUTPUT_SLOT", Material.ORANGE_STAINED_GLASS_PANE, " ").item(), ChestMenuUtils.getEmptyClickHandler());
         }
 
-        preset.addItem(13, new CustomItemStack(Material.BLACK_STAINED_GLASS_PANE, " "), ChestMenuUtils.getEmptyClickHandler());
+        preset.addItem(13, CustomItemStack.create(Material.BLACK_STAINED_GLASS_PANE, " "), ChestMenuUtils.getEmptyClickHandler());
 
         for (int i : getOutputSlots()) {
             preset.addMenuClickHandler(i, new AdvancedMenuClickHandler() {
